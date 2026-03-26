@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía Stitch — Cafetería Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:       #004BFF;
+    --blue-dark:  #0035CC;
+    --blue-deeper:#002499;
+    --blue-light: #EEF3FF;
+    --blue-pale:  #F5F8FF;
+    --blue-mid:   #CADAFF;
+    --blue-muted: #7A9FFF;
+    --blue-soft:  #D6E4FF;
+    --step-done:  #1A8C5B;
+    --text-main:  #0D1B3E;
+    --text-muted: #5A6E99;
+    --border:     #D0DCFF;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Poppins', sans-serif; background: var(--blue-pale); color: var(--text-main); min-height: 100vh; }
+  header { background: var(--blue); color: white; padding: 2.5rem 2rem 2rem; text-align: center; position: relative; overflow: hidden; }
+  header::before { content: ''; position: absolute; top: -60px; left: -60px; width: 220px; height: 220px; border-radius: 50%; background: var(--blue-dark); opacity: 0.5; }
+  header::after { content: ''; position: absolute; bottom: -80px; right: -40px; width: 280px; height: 280px; border-radius: 50%; background: var(--blue-deeper); opacity: 0.4; }
+  header .inner { position: relative; z-index: 1; }
+  header .badge { display: inline-block; background: rgba(255,255,255,0.18); color: white; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; padding: 4px 14px; border-radius: 100px; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.3); }
+  header h1 { font-family: 'Poppins', sans-serif; font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 700; line-height: 1.15; margin-bottom: .6rem; }
+  header h1 span { color: #A8CAFF; }
+  header p { font-size: 1rem; color: rgba(255,255,255,0.8); max-width: 560px; margin: 0 auto; line-height: 1.6; font-weight: 300; }
+  .container { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+  .progress-wrap { background: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; padding: .75rem 0; }
+  .progress-inner { display: flex; align-items: center; gap: 0; overflow-x: auto; scrollbar-width: none; max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+  .progress-inner::-webkit-scrollbar { display: none; }
+  .prog-step { display: flex; flex-direction: column; align-items: center; cursor: pointer; min-width: 80px; gap: 4px; position: relative; flex: 1; transition: opacity .2s; }
+  .prog-step:not(:last-child)::after { content: ''; position: absolute; top: 13px; left: 50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
+  .prog-step.done:not(:last-child)::after { background: var(--step-done); }
+  .prog-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); background: white; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--text-muted); z-index: 1; transition: all .25s; position: relative; }
+  .prog-step.done .prog-dot { background: var(--step-done); border-color: var(--step-done); color: white; }
+  .prog-step.active .prog-dot { background: var(--blue); border-color: var(--blue); color: white; box-shadow: 0 0 0 4px rgba(0,75,255,.15); }
+  .prog-label { font-size: 10px; color: var(--text-muted); text-align: center; line-height: 1.2; white-space: nowrap; }
+  .prog-step.active .prog-label { color: var(--blue); font-weight: 600; }
+  .prog-step.done .prog-label { color: var(--step-done); }
+  main { padding: 2.5rem 0 4rem; }
+  .step-panel { display: none; animation: fadeIn .35s ease; }
+  .step-panel.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .step-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.75rem; }
+  .step-num { width: 48px; height: 48px; min-width: 48px; border-radius: 50%; background: var(--blue); color: white; font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .step-title { flex: 1; }
+  .step-title h2 { font-family: 'Poppins', sans-serif; font-size: 1.5rem; font-weight: 600; margin-bottom: .2rem; color: var(--text-main); }
+  .step-title p { font-size: .9rem; color: var(--text-muted); line-height: 1.5; }
+  .card { background: white; border-radius: 16px; border: 1px solid var(--border); padding: 1.5rem; margin-bottom: 1.25rem; }
+  .card h3 { font-family: 'Poppins', sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: .75rem; color: var(--text-main); display: flex; align-items: center; gap: .5rem; }
+  .card h3 .icon { width: 28px; height: 28px; border-radius: 8px; background: var(--blue-light); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .card p, .card li { font-size: .9rem; color: var(--text-muted); line-height: 1.7; }
+  .card ul { padding-left: 1.2rem; }
+  .card li { margin-bottom: .3rem; }
+  .card.highlight { background: var(--blue); border-color: var(--blue); color: white; }
+  .card.highlight p, .card.highlight li { color: rgba(255,255,255,0.8); }
+  .card.highlight h3 { color: white; }
+  .card.highlight .icon { background: var(--blue-dark); }
+  .prompt-box { background: var(--blue-light); border: 1.5px solid var(--blue-mid); border-left: 4px solid var(--blue); border-radius: 12px; padding: 1.2rem 1.4rem; margin: 1rem 0; position: relative; }
+  .prompt-box .label { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: .5rem; }
+  .prompt-box p { font-size: .88rem; color: var(--text-main); line-height: 1.7; font-style: italic; padding-right: 60px; }
+  .copy-btn { position: absolute; top: 1rem; right: 1rem; background: var(--blue); color: white; border: none; border-radius: 8px; padding: 5px 12px; font-size: 11px; font-family: 'Poppins', sans-serif; cursor: pointer; transition: background .2s; }
+  .copy-btn:hover { background: var(--blue-dark); }
+  .copy-btn.copied { background: var(--step-done); }
+  .mockup { background: #0D1B3E; border-radius: 16px; padding: 1.5rem; margin: 1rem 0; font-family: monospace; font-size: .78rem; color: var(--blue-mid); line-height: 1.8; position: relative; overflow: hidden; }
+  .mockup::before { content: 'o o o'; font-size: 14px; color: #2A3E6E; display: block; margin-bottom: .75rem; letter-spacing: 6px; }
+  .mockup .tag { color: #7A9FFF; }
+  .mockup .attr { color: #80DDAA; }
+  .mockup .val { color: #FFD080; }
+  .mockup .comment { color: #2E4070; font-style: italic; }
+  .tip { display: flex; gap: .75rem; align-items: flex-start; background: var(--blue-light); border: 1px solid var(--blue-soft); border-radius: 12px; padding: 1rem 1.2rem; margin: .75rem 0; }
+  .tip .tip-icon { font-size: 1.1rem; min-width: 24px; margin-top: 1px; }
+  .tip p { font-size: .85rem; color: #1A3A8C; line-height: 1.6; }
+  .tip strong { color: var(--blue-deeper); }
+  .warning { background: #FFFBEE; border-color: #FFE080; }
+  .warning p { color: #7A5500; }
+  .warning strong { color: #4A3300; }
+  .checklist { list-style: none !important; padding: 0 !important; }
+  .checklist li { display: flex; align-items: flex-start; gap: .6rem; padding: .45rem 0; font-size: .88rem; color: var(--text-muted) !important; border-bottom: 1px solid var(--blue-light); cursor: pointer; }
+  .checklist li:last-child { border-bottom: none; }
+  .check-box { width: 18px; height: 18px; min-width: 18px; border: 1.5px solid var(--blue-muted); border-radius: 5px; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+  .checklist li.checked .check-box { background: var(--step-done); border-color: var(--step-done); }
+  .checklist li.checked .check-box::after { content: 'v'; font-size: 11px; color: white; font-weight: 700; }
+  .checklist li.checked span { text-decoration: line-through; opacity: .55; }
+  .section-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1rem 0; }
+  .section-card { background: white; border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; cursor: pointer; transition: border-color .2s, transform .2s; }
+  .section-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .section-card.selected { border-color: var(--blue); border-width: 2px; background: var(--blue-light); }
+  .section-card .sc-icon { font-size: 1.5rem; margin-bottom: .5rem; display: block; }
+  .section-card h4 { font-size: .9rem; font-weight: 500; color: var(--text-main); margin-bottom: .25rem; }
+  .section-card p { font-size: .78rem; color: var(--text-muted); line-height: 1.5; }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab-btn { padding: .4rem 1rem; border-radius: 100px; border: 1.5px solid var(--border); background: white; font-family: 'Poppins', sans-serif; font-size: .82rem; cursor: pointer; transition: all .2s; color: var(--text-muted); }
+  .tab-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .preview-window { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin: 1rem 0; }
+  .preview-bar { background: var(--blue-light); padding: .6rem 1rem; display: flex; align-items: center; gap: .5rem; font-size: .78rem; color: var(--text-muted); }
+  .preview-bar .dots span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+  .preview-bar .dots span:nth-child(1) { background: #e87070; }
+  .preview-bar .dots span:nth-child(2) { background: #e8c070; }
+  .preview-bar .dots span:nth-child(3) { background: #70c870; }
+  .preview-url { flex: 1; background: white; border-radius: 6px; padding: 2px 8px; font-size: .75rem; color: var(--text-muted); }
+  .preview-body { background: var(--blue-pale); padding: 1.5rem; min-height: 240px; font-size: .82rem; }
+  .preview-hero { background: var(--blue); color: white; text-align: center; padding: 2rem 1rem; border-radius: 10px; margin-bottom: 1rem; }
+  .preview-hero h2 { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1.4rem; margin-bottom: .4rem; }
+  .preview-hero p { font-size: .8rem; color: rgba(255,255,255,0.75); }
+  .preview-hero .btn { display: inline-block; margin-top: .8rem; padding: .4rem 1.2rem; background: white; color: var(--blue); border-radius: 100px; font-size: .75rem; font-weight: 600; }
+  .preview-menu { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .6rem; margin-bottom: 1rem; }
+  .preview-item { background: white; border-radius: 8px; padding: .6rem; text-align: center; border: 1px solid var(--border); }
+  .preview-item .emoji { font-size: 1.2rem; display: block; margin-bottom: .25rem; }
+  .preview-item .name { font-size: .7rem; font-weight: 500; color: var(--text-main); }
+  .preview-item .price { font-size: .65rem; color: var(--blue); font-weight: 600; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .btn-nav { padding: .65rem 1.6rem; border-radius: 100px; font-family: 'Poppins', sans-serif; font-size: .9rem; font-weight: 500; cursor: pointer; transition: all .2s; border: none; }
+  .btn-prev { background: white; border: 1.5px solid var(--border); color: var(--text-muted); }
+  .btn-prev:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-next { background: var(--blue); color: white; }
+  .btn-next:hover { background: var(--blue-dark); }
+  .btn-next:disabled, .btn-prev:disabled { opacity: 0; pointer-events: none; }
+  .celebrate { text-align: center; padding: 2rem 1rem; }
+  .celebrate .trophy { font-size: 4rem; display: block; margin-bottom: 1rem; }
+  .celebrate h2 { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 2rem; color: var(--text-main); margin-bottom: .75rem; }
+  .celebrate p { color: var(--text-muted); max-width: 480px; margin: 0 auto 1.5rem; line-height: 1.7; }
+  .links-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+  .link-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .7rem 1.4rem; border-radius: 100px; text-decoration: none; font-size: .9rem; font-weight: 500; transition: all .2s; }
+  .link-btn.primary { background: var(--blue); color: white; }
+  .link-btn.primary:hover { background: var(--blue-dark); }
+  .link-btn.secondary { background: white; border: 1.5px solid var(--border); color: var(--blue); }
+  .link-btn.secondary:hover { border-color: var(--blue); background: var(--blue-light); }
+  @media (max-width: 600px) { .preview-menu { grid-template-columns: 1fr 1fr; } .section-grid { grid-template-columns: 1fr 1fr; } }
+</style>
+</head><body><header>
+<div class="inner"><span class="badge">Guia practica paso a paso</span>
+<h1>Tu cafeteria<br>en <span>internet</span></h1>
+<p>Aprende a crear un sitio web responsivo para tu tienda de cafe usando Google Stitch — sin necesidad de programar.</p>
+</div>
+</header>
+<div class="progress-wrap">
+<div class="progress-inner" id="progressBar"></div>
+</div>
+<main>
+<div class="container"><!-- PASO 0 -->
+<div class="step-panel visible" id="step-0">
+<div class="step-header">
+<div class="step-num">0</div>
+<div class="step-title">
+<h2>Que es Google Stitch?</h2>
+<p>Antes de empezar, entiende la herramienta que vas a usar.</p>
+</div>
+</div>
+<div class="card highlight">
+<h3><span class="icon">✦</span>Google Stitch</h3>
+<p>Stitch es una herramienta de IA de Google que convierte una descripcion en texto en codigo HTML, CSS y JavaScript funcional. Basicamente le dices en palabras que quieres, y genera el sitio web completo.</p>
+</div>
+<div class="card">
+<h3><span class="icon">🎯</span>Para quien es?</h3>
+<ul class="checklist">
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Emprendedores que quieren presencia online sin contratar un programador</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Duenos de negocios locales como cafeterias, tiendas o restaurantes</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Personas que quieren aprender lo basico del diseno web con IA</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Cualquiera que quiera un sitio rapido y funcional sin codigo</span></li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="icon">⚡</span>Lo que lograras al final</h3>
+<p style="margin-bottom: .75rem;">Tendras un sitio web de cafeteria con:</p>
+<ul>
+<li>Pagina principal con diseno responsivo</li>
+<li>Seccion de menu con precios</li>
+<li>Historia y valores de tu cafe</li>
+<li>Formulario de contacto y mapa</li>
+<li>Listo para publicar en internet</li>
+</ul>
+</div>
+<div class="tip"><span class="tip-icon">💡</span>
+<p><strong>Tiempo estimado:</strong> 30 a 60 minutos para tener tu primer sitio listo. Puedes iterar y mejorar cuanto quieras despues.</p>
+</div>
+<div class="nav-row"><button class="btn-nav btn-prev" disabled="disabled" onclick="changeStep(-1)">Anterior</button> <button class="btn-nav btn-next" onclick="changeStep(1)">Comenzar →</button></div>
+</div>
+<!-- PASO 1 -->
+<div class="step-panel" id="step-1">
+<div class="step-header">
+<div class="step-num">1</div>
+<div class="step-title">
+<h2>Accede a Google Stitch</h2>
+<p>Entra a la plataforma y configura tu cuenta para empezar.</p>
+</div>
+</div>
+<div class="card">
+<h3><span class="icon">🌐</span>Como entrar?</h3>
+<ol style="padding-left: 1.2rem; color: var(--text-muted); font-size: .9rem; line-height: 2.2;">
+<li>Abre tu navegador (Chrome recomendado)</li>
+<li>Ve a <strong style="color: var(--blue);">stitch.withgoogle.com</strong></li>
+<li>Inicia sesion con tu cuenta de Google</li>
+<li>Acepta los terminos del servicio si te los pide</li>
+<li>Veras el panel principal de Stitch</li>
+</ol>
+</div>
+<div class="card">
+<h3><span class="icon">💻</span>La interfaz tiene estas zonas</h3>
+<div class="section-grid">
+<div class="section-card"><span class="sc-icon">💬</span>
+<h4>Chat de prompts</h4>
+<p>Donde escribes tus instrucciones en lenguaje natural</p>
+</div>
+<div class="section-card"><span class="sc-icon">👁</span>
+<h4>Vista previa</h4>
+<p>Muestra el resultado visual en tiempo real</p>
+</div>
+<div class="section-card"><span class="sc-icon">📝</span>
+<h4>Editor de codigo</h4>
+<p>Ver y editar el HTML generado directamente</p>
+</div>
+<div class="section-card"><span class="sc-icon">☁</span>
+<h4>Exportar / Publicar</h4>
+<p>Para descargar el codigo o publicar el sitio</p>
+</div>
+</div>
+</div>
+<div class="tip warning"><span class="tip-icon">⚠</span>
+<p><strong>Nota:</strong> Stitch puede estar en version beta. Si no tienes acceso inmediato, unete a la lista de espera con tu cuenta de Google en el mismo sitio.</p>
+</div>
+<div class="nav-row"><button class="btn-nav btn-prev" onclick="changeStep(-1)">← Anterior</button> <button class="btn-nav btn-next" onclick="changeStep(1)">Siguiente →</button></div>
+</div>
+<!-- PASO 2 -->
+<div class="step-panel" id="step-2">
+<div class="step-header">
+<div class="step-num">2</div>
+<div class="step-title">
+<h2>Planea tu cafeteria</h2>
+<p>Antes de escribir el primer prompt, define los elementos de tu negocio.</p>
+</div>
+</div>
+<div class="card">
+<h3><span class="icon">☕</span>Nuestro caso de estudio: Cafe Raiz</h3>
+<p style="margin-bottom: .8rem;">A lo largo de esta guia construiremos el sitio para <strong style="color: var(--text-main);">Cafe Raiz</strong>, una cafeteria de especialidad con estos datos:</p>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; font-size: .85rem;">
+<div style="background: var(--blue-light); border-radius: 10px; padding: .9rem;">
+<div style="color: var(--blue); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem; font-weight: 600;">Nombre</div>
+<div style="font-weight: 500; color: var(--text-main);">Cafe Raiz</div>
+</div>
+<div style="background: var(--blue-light); border-radius: 10px; padding: .9rem;">
+<div style="color: var(--blue); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem; font-weight: 600;">Ciudad</div>
+<div style="font-weight: 500; color: var(--text-main);">Bogota, Colombia</div>
+</div>
+<div style="background: var(--blue-light); border-radius: 10px; padding: .9rem;">
+<div style="color: var(--blue); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem; font-weight: 600;">Estilo</div>
+<div style="font-weight: 500; color: var(--text-main);">Cafe de especialidad</div>
+</div>
+<div style="background: var(--blue-light); border-radius: 10px; padding: .9rem;">
+<div style="color: var(--blue); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .3rem; font-weight: 600;">Colores</div>
+<div style="font-weight: 500; color: var(--text-main);">Tierra, crema, ambar</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3><span class="icon">📋</span>Secciones que necesita nuestro sitio</h3>
+<p style="margin-bottom: .75rem; color: var(--text-muted); font-size: .85rem;">Haz clic para marcar las que incluiras:</p>
+<ul class="checklist">
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Hero / Portada con nombre, slogan y foto</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Menu con bebidas y precios</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Historia del cafe (quienes somos)</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Nuestros valores o proceso</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Ubicacion y horarios</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Formulario de contacto</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Redes sociales (Instagram, WhatsApp)</span></li>
+</ul>
+</div>
+<div class="tip"><span class="tip-icon">💡</span>
+<p><strong>Truco:</strong> Cuanta mas informacion especifica des a Stitch (colores, tipos de cafe, nombre real), mejor sera el resultado.</p>
+</div>
+<div class="nav-row"><button class="btn-nav btn-prev" onclick="changeStep(-1)">← Anterior</button> <button class="btn-nav btn-next" onclick="changeStep(1)">Siguiente →</button></div>
+</div>
+<!-- PASO 3 -->
+<div class="step-panel" id="step-3">
+<div class="step-header">
+<div class="step-num">3</div>
+<div class="step-title">
+<h2>El primer prompt</h2>
+<p>Aprende a escribir el prompt inicial para que Stitch genere tu sitio base.</p>
+</div>
+</div>
+<div class="card">
+<h3><span class="icon">📝</span>Anatomia de un buen prompt</h3>
+<ol style="padding-left: 1.2rem; color: var(--text-muted); font-size: .88rem; line-height: 2.1;">
+<li><strong style="color: var(--cafe-dark);">Tipo de negocio</strong> — que es y donde esta</li>
+<li><strong style="color: var(--cafe-dark);">Identidad visual</strong> — colores, estilo, sensacion</li>
+<li><strong style="color: var(--cafe-dark);">Secciones requeridas</strong> — que paginas o bloques necesitas</li>
+<li><strong style="color: var(--cafe-dark);">Contenido especifico</strong> — nombre, productos, precios reales</li>
+<li><strong style="color: var(--cafe-dark);">Requisito tecnico</strong> — responsivo, accesible, rapido</li>
+</ol>
+</div>
+<div class="card">
+<h3><span class="icon">✍</span>Prompt para Cafe Raiz — Copia y pega esto en Stitch:</h3>
+<div class="prompt-box">
+<div class="label">Prompt inicial completo</div>
+<button class="copy-btn" onclick="copyPrompt(this, 'prompt1')">Copiar</button>
+<p id="prompt1">Crea un sitio web responsivo y moderno para "Cafe Raiz", una cafeteria de especialidad ubicada en Bogota, Colombia. El diseno debe usar una paleta de colores calidos: cafe oscuro (#2C1810), crema (#F5ECD7), ambar (#D4A847) y blanco. Usa fuentes elegantes tipo serif para titulos y sans-serif para cuerpo de texto. El sitio debe incluir estas secciones: 1. Hero con el nombre "Cafe Raiz", slogan "Del origen a tu taza" y un boton "Ver menu" 2. Menu con: Espresso $5.000, Cappuccino $8.000, Latte $9.000, Cold Brew $10.000, Tostadas $7.000, Croissant $8.500 3. Historia: "Somos una cafeteria de especialidad fundada en 2019. Trabajamos directamente con pequenos agricultores del Huila y Narino para traerte los mejores granos de Colombia." 4. Seccion de ubicacion: Calle 85 No. 11-32, Bogota. Lunes a Viernes 7am-7pm, Sabados 8am-5pm 5. Formulario de contacto con nombre, email, mensaje y boton enviar 6. Footer con redes sociales (Instagram @caferaiz, WhatsApp) El sitio debe ser completamente responsivo para movil y escritorio, con navegacion fija en la parte superior y animaciones suaves al hacer scroll.</p>
+</div>
+</div>
+<div class="tip"><span class="tip-icon">🚀</span>
+<p><strong>Intentalo tu:</strong> Abre Stitch en otra pestana, pega el prompt y presiona Enter. El sitio se generara en segundos.</p>
+</div>
+<div class="nav-row"><button class="btn-nav btn-prev" onclick="changeStep(-1)">← Anterior</button> <button class="btn-nav btn-next" onclick="changeStep(1)">Siguiente →</button></div>
+</div>
+<!-- PASO 4 -->
+<div class="step-panel" id="step-4">
+<div class="step-header">
+<div class="step-num">4</div>
+<div class="step-title">
+<h2>Revisa el resultado</h2>
+<p>Como evaluar lo que Stitch genero y que esperar.</p>
+</div>
+</div>
+<div class="card">
+<h3><span class="icon">👁</span>Vista previa — asi se vera tu sitio</h3>
+<div class="preview-window">
+<div class="preview-bar">
+<div class="dots"><span></span><span></span><span></span></div>
+<div class="preview-url">caferaiz.stitch.app</div>
+</div>
+<div class="preview-body">
+<div class="preview-hero">
+<div style="font-size: .7rem; letter-spacing: .1em; color: var(--cafe-accent); margin-bottom: .4rem;">CAFE DE ESPECIALIDAD · BOGOTA</div>
+<h2>Cafe Raiz</h2>
+<p>Del origen a tu taza</p>
+<div class="btn">Ver menu</div>
+</div>
+<div style="font-size: .72rem; color: var(--text-muted); margin-bottom: .5rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;">NUESTRO MENU</div>
+<div class="preview-menu">
+<div class="preview-item"><span class="emoji">☕</span><span class="name">Espresso</span><br><span class="price">$5.000</span></div>
+<div class="preview-item"><span class="emoji">🥛</span><span class="name">Cappuccino</span><br><span class="price">$8.000</span></div>
+<div class="preview-item"><span class="emoji">🧊</span><span class="name">Cold Brew</span><br><span class="price">$10.000</span></div>
+</div>
+<div style="background: white; border-radius: 8px; padding: .75rem; font-size: .75rem; color: var(--text-muted); border: 1px solid var(--border);">Calle 85 No. 11-32 · Lun-Vie 7am-7pm</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h3><span class="icon">✅</span>Lista de verificacion — revisa que Stitch genero:</h3>
+<ul class="checklist">
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>El nombre "Cafe Raiz" aparece en la portada</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>El slogan "Del origen a tu taza" esta visible</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>El menu tiene los 6 productos con precios</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Los colores son cafe oscuro, crema y ambar</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>El sitio se ve bien en movil</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>El formulario de contacto esta presente</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Hay seccion de ubicacion y horarios</span></li>
+</ul>
+</div>
+<div class="nav-row"><button class="btn-nav btn-prev" onclick="changeStep(-1)">← Anterior</button> <button class="btn-nav btn-next" onclick="changeStep(1)">Siguiente →</button></div>
+</div>
+<!-- PASO 5 -->
+<div class="step-panel" id="step-5">
+<div class="step-header">
+<div class="step-num">5</div>
+<div class="step-title">
+<h2>Refina con prompts adicionales</h2>
+<p>El poder de Stitch esta en iterar. Usa estos prompts para mejorar seccion por seccion.</p>
+</div>
+</div>
+<div class="tabs"><button class="tab-btn active" onclick="switchTab(this,'tab-hero')">Hero</button> <button class="tab-btn" onclick="switchTab(this,'tab-menu')">Menu</button> <button class="tab-btn" onclick="switchTab(this,'tab-mobile')">Movil</button> <button class="tab-btn" onclick="switchTab(this,'tab-anim')">Animacion</button></div>
+<div class="tab-content active" id="tab-hero">
+<div class="prompt-box">
+<div class="label">Mejorar seccion hero</div>
+<button class="copy-btn" onclick="copyPrompt(this,'ref-hero')">Copiar</button>
+<p id="ref-hero">Mejora la seccion hero para que tenga un efecto parallax en la imagen de fondo. Agrega un contador animado que diga "mas de 500 clientes satisfechos" y cambia el boton a color ambar con efecto hover que oscurezca ligeramente. El titulo debe tener una tipografia mas grande y dramatica.</p>
+</div>
+</div>
+<div class="tab-content" id="tab-menu">
+<div class="prompt-box">
+<div class="label">Mejorar seccion menu</div>
+<button class="copy-btn" onclick="copyPrompt(this,'ref-menu')">Copiar</button>
+<p id="ref-menu">Redisena la seccion del menu como tarjetas interactivas con hover effect. Cada tarjeta debe mostrar un emoji del producto, nombre, descripcion corta de 10 palabras, precio y un boton "Pedir por WhatsApp". Organizalo en un grid de 3 columnas en escritorio y 2 en movil.</p>
+</div>
+</div>
+<div class="tab-content" id="tab-mobile">
+<div class="prompt-box">
+<div class="label">Optimizar para movil</div>
+<button class="copy-btn" onclick="copyPrompt(this,'ref-mob')">Copiar</button>
+<p id="ref-mob">Asegurate de que el sitio este perfectamente optimizado para moviles. El menu de navegacion debe convertirse en un menu hamburguesa en pantallas pequenas. Las tarjetas del menu deben ser de una sola columna en telefonos. El formulario debe tener campos de tamano tactil (minimo 44px de altura).</p>
+</div>
+</div>
+<div class="tab-content" id="tab-anim">
+<div class="prompt-box">
+<div class="label">Agregar animaciones</div>
+<button class="copy-btn" onclick="copyPrompt(this,'ref-anim')">Copiar</button>
+<p id="ref-anim">Agrega animaciones sutiles al sitio: las tarjetas del menu deben aparecer con fade-in al hacer scroll, el contador del hero debe animarse contando hacia arriba, y las imagenes deben tener un zoom suave al pasar el cursor. Usa CSS transitions y Intersection Observer para las animaciones de scroll.</p>
+</div>
+</div>
+<div class="tip"><span class="tip-icon">🔄</span>
+<p><strong>Proceso iterativo:</strong> No intentes hacer todo en un solo prompt. Genera una base, revisa, y mejora por secciones. Stitch recuerda el contexto anterior en cada conversacion.</p>
+</div>
+<div class="nav-row"><button class="btn-nav btn-prev" onclick="changeStep(-1)">← Anterior</button> <button class="btn-nav btn-next" onclick="changeStep(1)">Siguiente →</button></div>
+</div>
+<!-- PASO 6 -->
+<div class="step-panel" id="step-6">
+<div class="step-header">
+<div class="step-num">6</div>
+<div class="step-title">
+<h2>Entiende el codigo generado</h2>
+<p>No necesitas ser programador, pero saber estos elementos te da control total.</p>
+</div>
+</div>
+<div class="card">
+<h3><span class="icon">&lt;/&gt;</span>Estructura basica del HTML generado</h3>
+<div class="mockup"><span class="comment">/* Stitch genera esta estructura */</span><br><span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"es"</span><span class="tag">&gt;</span><br>&nbsp;<span class="tag">&lt;head&gt;</span><br>&nbsp;&nbsp;<span class="comment">/* fuentes, estilos CSS */</span><br>&nbsp;<span class="tag">&lt;/head&gt;</span><br>&nbsp;<span class="tag">&lt;body&gt;</span><br>&nbsp;&nbsp;<span class="tag">&lt;nav&gt;</span> navegacion <span class="tag">&lt;/nav&gt;</span><br>&nbsp;&nbsp;<span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"hero"</span><span class="tag">&gt;</span> ... <span class="tag">&lt;/section&gt;</span><br>&nbsp;&nbsp;<span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"menu"</span><span class="tag">&gt;</span> ... <span class="tag">&lt;/section&gt;</span><br>&nbsp;&nbsp;<span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"historia"</span><span class="tag">&gt;</span> ... <span class="tag">&lt;/section&gt;</span><br>&nbsp;&nbsp;<span class="tag">&lt;section</span> <span class="attr">id</span>=<span class="val">"contacto"</span><span class="tag">&gt;</span> ... <span class="tag">&lt;/section&gt;</span><br>&nbsp;&nbsp;<span class="tag">&lt;footer&gt;</span> ... <span class="tag">&lt;/footer&gt;</span><br>&nbsp;<span class="tag">&lt;/body&gt;</span><br><span class="tag">&lt;/html&gt;</span></div>
+</div>
+<div class="card">
+<h3><span class="icon">🎨</span>Cambios rapidos que puedes hacer tu mismo</h3>
+<ul style="font-size: .88rem; color: var(--text-muted); line-height: 2; padding-left: 1.2rem;">
+<li>Cambia un color buscando el codigo hex y reemplazandolo</li>
+<li>Modifica textos directamente en el HTML entre etiquetas</li>
+<li>Cambia el precio en el menu editando el numero</li>
+<li>Actualiza el numero de WhatsApp en el link wa.me/57...</li>
+<li>Swapa fuentes cambiando el nombre en Google Fonts</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="icon">📱</span>El truco de la responsividad</h3>
+<p style="margin-bottom: .75rem;">Stitch usa <strong>media queries</strong> para adaptar el diseno. El codigo que hace tu sitio funcionar en movil luce asi:</p>
+<div class="mockup"><span class="tag">@media</span> (<span class="attr">max-width</span>: <span class="val">768px</span>) {<br>&nbsp;&nbsp;<span class="comment">/* estilos para movil */</span><br>&nbsp;&nbsp;.<span class="attr">menu-grid</span> {<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="attr">grid-template-columns</span>: <span class="val">1fr</span>;<br>&nbsp;&nbsp;}<br>&nbsp;&nbsp;.<span class="attr">nav-links</span> {<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="attr">display</span>: <span class="val">none</span>;<br>&nbsp;&nbsp;}<br>}</div>
+</div>
+<div class="nav-row"><button class="btn-nav btn-prev" onclick="changeStep(-1)">← Anterior</button> <button class="btn-nav btn-next" onclick="changeStep(1)">Siguiente →</button></div>
+</div>
+<!-- PASO 7 -->
+<div class="step-panel" id="step-7">
+<div class="step-header">
+<div class="step-num">7</div>
+<div class="step-title">
+<h2>Publica tu sitio</h2>
+<p>Lleva tu cafeteria al internet — gratuito o con dominio propio.</p>
+</div>
+</div>
+<div class="card">
+<h3><span class="icon">🚀</span>Opcion A — Publicar desde Stitch (mas facil)</h3>
+<ol style="padding-left: 1.2rem; color: var(--text-muted); font-size: .88rem; line-height: 2.2;">
+<li>En Stitch, haz clic en el boton <strong style="color: var(--text-main);">"Deploy"</strong> o <strong style="color: var(--text-main);">"Publish"</strong></li>
+<li>Elige un nombre para tu subdominio: caferaiz.stitch.app</li>
+<li>Haz clic en confirmar</li>
+<li>Tu sitio estara en vivo en segundos con un link compartible</li>
+</ol>
+</div>
+<div class="card">
+<h3><span class="icon">📥</span>Opcion B — Exportar y hospedar (mas control)</h3>
+<p style="margin-bottom: .75rem;">Si quieres tu propio dominio (ej: www.caferaiz.com):</p>
+<ol style="padding-left: 1.2rem; color: var(--text-muted); font-size: .88rem; line-height: 2.2;">
+<li>En Stitch descarga el codigo con <strong style="color: var(--text-main);">"Export"</strong></li>
+<li>Tendras un archivo ZIP con HTML, CSS y JS</li>
+<li>Sube los archivos a <strong style="color: var(--blue);">Netlify Drop</strong> (gratis, arrastra y suelta)</li>
+<li>O conecta con GitHub Pages para actualizaciones automaticas</li>
+<li>Compra tu dominio en Google Domains o Namecheap</li>
+</ol>
+</div>
+<div class="section-grid">
+<div class="section-card"><span class="sc-icon">🍷</span>
+<h4>Netlify Drop</h4>
+<p>Gratis, sube el ZIP y listo en segundos. netlify.com/drop</p>
+</div>
+<div class="section-card"><span class="sc-icon">📄</span>
+<h4>GitHub Pages</h4>
+<p>Gratis con cuenta GitHub. pages.github.com</p>
+</div>
+<div class="section-card"><span class="sc-icon">🌍</span>
+<h4>Vercel</h4>
+<p>Super rapido y gratis. vercel.com</p>
+</div>
+</div>
+<div class="tip"><span class="tip-icon">💡</span>
+<p><strong>Recomendacion:</strong> Para empezar, usa Netlify Drop. Arrastra tu carpeta y en 30 segundos tienes un link compartible con clientes.</p>
+</div>
+<div class="nav-row"><button class="btn-nav btn-prev" onclick="changeStep(-1)">← Anterior</button> <button class="btn-nav btn-next" onclick="changeStep(1)">Siguiente →</button></div>
+</div>
+<!-- PASO 8 -->
+<div class="step-panel" id="step-8">
+<div class="step-header">
+<div class="step-num">8</div>
+<div class="step-title">
+<h2>Tu cafeteria esta en internet!</h2>
+<p>Resumen y proximos pasos para crecer.</p>
+</div>
+</div>
+<div class="celebrate"><span class="trophy">☕</span>
+<h2>Felicidades, Cafe Raiz esta online!</h2>
+<p>Completaste el proceso completo: desde definir tu negocio hasta publicar un sitio web responsivo con Google Stitch.</p>
+</div>
+<div class="card">
+<h3><span class="icon">📋</span>Lo que construiste hoy</h3>
+<ul class="checklist">
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Sitio web responsivo completo para Cafe Raiz</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Menu digital con 6 productos y precios</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Informacion de ubicacion y horarios</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Formulario de contacto funcional</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Optimizado para movil y escritorio</span></li>
+<li onclick="toggleCheck(this)"><span class="check-box"></span><span>Publicado en internet con URL propia</span></li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="icon">⬆</span>Proximos pasos para seguir creciendo</h3>
+<ul style="padding-left: 1.2rem; color: var(--text-muted); font-size: .88rem; line-height: 2.1;">
+<li>Agrega Google Analytics para ver cuantas personas visitan tu sitio</li>
+<li>Integra WhatsApp Business para recibir pedidos directos</li>
+<li>Usa Stitch para crear una pagina de reservaciones</li>
+<li>Conecta Instagram para mostrar tus fotos automaticamente</li>
+<li>Crea versiones en ingles para turistas con un nuevo prompt</li>
+<li>Actualiza el menu cada temporada con prompts de refinamiento</li>
+</ul>
+</div>
+<div class="links-row"><a href="https://stitch.withgoogle.com" target="_blank" class="link-btn primary" rel="noopener">Abrir Google Stitch</a> <a href="https://app.netlify.com/drop" target="_blank" class="link-btn secondary" rel="noopener">Netlify Drop</a></div>
+<div style="text-align: center; margin-top: 2rem; color: var(--text-muted); font-size: .82rem;">Guia creada para aprender Google Stitch · Caso practico: Cafe Raiz, Bogota</div>
+<div class="nav-row"><button class="btn-nav btn-prev" onclick="changeStep(-1)">← Anterior</button> <button class="btn-nav btn-next" disabled="disabled">Completado</button></div>
+</div>
+</div>
+</main>
+<p><script>
+const steps = [
+  {label:'Intro'},{label:'Acceso'},{label:'Planear'},{label:'Prompt'},
+  {label:'Revisar'},{label:'Refinar'},{label:'Codigo'},{label:'Publicar'},{label:'Listo'}
+];
+let current = 0;
+ 
+function buildProgress() {
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = steps.map((s,i) => {
+    const cls = i < current ? 'done' : i === current ? 'active' : '';
+    const dot = i < current ? 'v' : (i+1);
+    return '<div class="prog-step ' + cls + '" onclick="goTo(' + i + ')"><div class="prog-dot">' + dot + '</div><div class="prog-label">' + s.label + '</div></div>';
+  }).join('');
+}
+ 
+function goTo(idx) {
+  document.getElementById('step-' + current).classList.remove('visible');
+  current = idx;
+  document.getElementById('step-' + current).classList.add('visible');
+  buildProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+ 
+function changeStep(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= steps.length) return;
+  goTo(next);
+}
+ 
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+}
+ 
+function switchTab(btn, tabId) {
+  const panel = btn.closest('.step-panel');
+  panel.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  panel.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+}
+ 
+function copyPrompt(btn, id) {
+  const text = document.getElementById(id).innerText;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = 'Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  }
+}
+ 
+buildProgress();
+</script></p></body></html>
